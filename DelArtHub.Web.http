@@ -1,0 +1,6 @@
+@DelArtHub.Web_HostAddress = http://localhost:5082
+
+GET {{DelArtHub.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
