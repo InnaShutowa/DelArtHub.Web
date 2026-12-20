@@ -5,6 +5,10 @@ VisualStudioVersion = 17.14.37111.16 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelArtHub.Web", "DelArtHub.Web.csproj", "{FD0132F4-62CA-40AA-B6AA-8E7C8C194F7A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelArtHub.Services", "..\DelArtHub.Services\DelArtHub.Services.csproj", "{C4F208EC-42DB-4180-930C-D0D8416D7155}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelArtHub.Core", "..\DelArtHub.Core\DelArtHub.Core.csproj", "{41E0048C-84AD-4179-A291-7A16E52D8DB3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{FD0132F4-62CA-40AA-B6AA-8E7C8C194F7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FD0132F4-62CA-40AA-B6AA-8E7C8C194F7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FD0132F4-62CA-40AA-B6AA-8E7C8C194F7A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4F208EC-42DB-4180-930C-D0D8416D7155}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4F208EC-42DB-4180-930C-D0D8416D7155}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4F208EC-42DB-4180-930C-D0D8416D7155}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4F208EC-42DB-4180-930C-D0D8416D7155}.Release|Any CPU.Build.0 = Release|Any CPU
+		{41E0048C-84AD-4179-A291-7A16E52D8DB3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41E0048C-84AD-4179-A291-7A16E52D8DB3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41E0048C-84AD-4179-A291-7A16E52D8DB3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41E0048C-84AD-4179-A291-7A16E52D8DB3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,5 +1,6 @@
 
-using DelArtHub.Web.Data;
+using DelArtHub.Core.Data;
+using DelArtHub.Services.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace DelArtHub.Web
@@ -9,9 +10,11 @@ namespace DelArtHub.Web
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.WebHost.UseUrls("http://0.0.0.0:5000");
 
             builder.Services.AddDbContext<DelArtHubDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
+            builder.Services.AddScoped<IUserService, UserService>();
 
             // Add services to the container.
 
@@ -25,6 +28,10 @@ namespace DelArtHub.Web
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/openapi/v1.json", "v1");
+                });
             }
 
             app.UseHttpsRedirection();
