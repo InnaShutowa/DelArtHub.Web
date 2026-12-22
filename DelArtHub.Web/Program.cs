@@ -1,7 +1,7 @@
-
 using DelArtHub.Core.Data;
 using DelArtHub.Services.Users;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Metrics;
 
 namespace DelArtHub.Web
 {
@@ -10,17 +10,23 @@ namespace DelArtHub.Web
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.WebHost.UseUrls("http://0.0.0.0:5000");
+            builder.WebHost.UseUrls("http://0.0.0.0:5001");
 
             builder.Services.AddDbContext<DelArtHubDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
             builder.Services.AddScoped<IUserService, UserService>();
 
             // Add services to the container.
-
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddOpenTelemetry()
+                .WithMetrics(metrics =>
+                {
+                    metrics
+                        .AddAspNetCoreInstrumentation()
+                        .AddPrometheusExporter();
+                });
 
             var app = builder.Build();
 
@@ -37,7 +43,7 @@ namespace DelArtHub.Web
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
+            app.MapPrometheusScrapingEndpoint();
 
             app.MapControllers();
 
