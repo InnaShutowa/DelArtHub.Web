@@ -136,6 +136,7 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
             entity.Property(x => x.Id).HasColumnName("id").HasColumnType("bigint");
             entity.Property(x => x.Name).HasColumnName("Name").HasColumnType("character varying");
             entity.Property(x => x.PriceValue).HasColumnName("Price").HasColumnType("bigint");
+            entity.Property(x => x.IsIndividual).HasColumnName("IsIndividual").HasColumnType("boolean");
         });
 
         modelBuilder.Entity<Media>(entity =>

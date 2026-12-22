@@ -1,5 +1,6 @@
 using DelArtHub.Core.Data;
 using DelArtHub.Services.Users;
+using DelArtHub.Services.Prices;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 
@@ -15,6 +16,7 @@ namespace DelArtHub.Web
             builder.Services.AddDbContext<DelArtHubDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IPriceService, PriceService>();
 
             // Add services to the container.
             builder.Services.AddControllers();
@@ -27,8 +29,19 @@ namespace DelArtHub.Web
                         .AddAspNetCoreInstrumentation()
                         .AddPrometheusExporter();
                 });
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("Client", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:5173")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
 
             var app = builder.Build();
+            app.UseCors("Client");
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
