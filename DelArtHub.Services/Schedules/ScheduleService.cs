@@ -1,4 +1,4 @@
-using DelArtHub.Core.Data;
+п»їusing DelArtHub.Core.Data;
 using DelArtHub.Core.Enums;
 using DelArtHub.Services.Schedules.Dtos;
 using DelArtHub.Services.Schedules.Filters;
@@ -28,9 +28,15 @@ public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleSer
                                    training.DateAndTime.Value >= filter.StartDate &&
                                    training.DateAndTime.Value <= filter.EndDate);
 
-            if (filter.ChoreographerId.HasValue)
+            if (filter.ChoreographerIds is { Length: > 0 })
             {
-                query = query.Where(training => training.ChoreographerId == filter.ChoreographerId.Value);
+                query = query.Where(training => filter.ChoreographerIds.Contains(training.ChoreographerId));
+            }
+
+            if (filter.DanceStyleIds is { Length: > 0 })
+            {
+                query = query.Where(training => training.DanceStyleId.HasValue &&
+                    filter.DanceStyleIds.Contains((long)training.DanceStyleId.Value));
             }
 
             return await query
@@ -51,8 +57,13 @@ public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleSer
         catch (TaskCanceledException)
             when (cancellationToken.IsCancellationRequested)
         {
-            // Запрос отменён клиентом — это ожидаемая ситуация.
-            // Не логируем как ошибку.
+            // Р—Р°РїСЂРѕСЃ РѕС‚РјРµРЅС‘РЅ РєР»РёРµРЅС‚РѕРј вЂ” СЌС‚Рѕ РѕР¶РёРґР°РµРјР°СЏ СЃРёС‚СѓР°С†РёСЏ.
+            // РќРµ Р»РѕРіРёСЂСѓРµРј РєР°Рє РѕС€РёР±РєСѓ.
+            throw;
+        }
+        catch (Exception)
+        {
+            // Р›РѕРіРёСЂСѓРµРј РѕС€РёР±РєСѓ Рё РїСЂРѕР±СЂР°СЃС‹РІР°РµРј РёСЃРєР»СЋС‡РµРЅРёРµ РґР°Р»СЊС€Рµ.
             throw;
         }
     }

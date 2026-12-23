@@ -1,4 +1,5 @@
 using DelArtHub.Core.Data;
+using DelArtHub.Services.DanceStyles;
 using DelArtHub.Services.LevelOfTrainings;
 using DelArtHub.Services.Users;
 using DelArtHub.Services.Prices;
@@ -18,6 +19,7 @@ namespace DelArtHub.Web
             builder.Services.AddDbContext<DelArtHubDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IDanceStyleService, DanceStyleService>();
             builder.Services.AddScoped<ILevelOfTrainingService, LevelOfTrainingService>();
             builder.Services.AddScoped<IPriceService, PriceService>();
             builder.Services.AddScoped<IScheduleService, ScheduleService>();

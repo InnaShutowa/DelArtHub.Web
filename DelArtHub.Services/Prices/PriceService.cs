@@ -11,8 +11,6 @@ public sealed class PriceService(DelArtHubDbContext dbContext) : IPriceService
         PriceFilter filter,
         CancellationToken cancellationToken = default)
     {
-        var result = new List<PriceDto>();
-
         try
         {
             ArgumentNullException.ThrowIfNull(filter);
@@ -24,20 +22,26 @@ public sealed class PriceService(DelArtHubDbContext dbContext) : IPriceService
                 query = query.Where(price => price.IsIndividual == filter.IsIndividual.Value);
             }
 
-            result = await query
+            return await query
                 .OrderBy(price => price.Id)
                 .Select(price => new PriceDto(
                     price.Id,
-                    price.Name,
+                    price.NameCleared,
                     price.PriceValue,
                     price.IsIndividual))
                 .ToListAsync(cancellationToken);
         }
-        catch (Exception ex)
+        catch (TaskCanceledException)
+            when (cancellationToken.IsCancellationRequested)
         {
-            // логирование тут будет
+            // Запрос отменён клиентом — это ожидаемая ситуация.
+            // Не логируем как ошибку.
+            throw;
         }
-
-        return result;
+        catch (Exception)
+        {
+            // Логируем ошибку и пробрасываем исключение дальше.
+            throw;
+        }
     }
 }

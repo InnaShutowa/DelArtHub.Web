@@ -1,3 +1,4 @@
+using DelArtHub.Core.Models;
 using DelArtHub.Services.Users.Dtos;
 using DelArtHub.Services.Users.Filters;
 
@@ -7,5 +8,9 @@ public interface IUserService
 {
     Task<PagedResult<UserDto>> GetUsersAsync(
         UserFilter filter,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<DropdownOption>> GetChoreographersAsync(
+        int[]? danceStyleIds = null,
         CancellationToken cancellationToken = default);
 }

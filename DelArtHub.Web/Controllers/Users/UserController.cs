@@ -1,3 +1,4 @@
+using DelArtHub.Core.Models;
 using DelArtHub.Services.Users;
 using DelArtHub.Services.Users.Dtos;
 using DelArtHub.Web.Controllers.Users.Requests;
@@ -9,6 +10,16 @@ namespace DelArtHub.Web.Controllers.Users;
 [Route("api/[controller]")]
 public sealed class UserController(IUserService userService) : ControllerBase
 {
+    [HttpGet("choreographers/dropdown")]
+    [ProducesResponseType(typeof(IReadOnlyList<DropdownOption>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<DropdownOption>>> GetChoreographers(
+        [FromQuery] int[]? danceStyleIds,
+        CancellationToken cancellationToken)
+    {
+        var choreographers = await userService.GetChoreographersAsync(danceStyleIds, cancellationToken);
+        return Ok(choreographers);
+    }
+
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<UserDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<UserDto>>> GetUsers(

@@ -23,5 +23,10 @@ public sealed class LevelOfTrainingService(DelArtHubDbContext dbContext) : ILeve
             // Не логируем как ошибку.
             throw;
         }
+        catch (Exception)
+        {
+            // Логируем ошибку и пробрасываем исключение дальше.
+            throw;
+        }
     }
 }

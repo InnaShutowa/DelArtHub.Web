@@ -1,4 +1,6 @@
 using DelArtHub.Core.Data;
+using DelArtHub.Core.Enums;
+using DelArtHub.Core.Models;
 using DelArtHub.Services.Users.Dtos;
 using DelArtHub.Services.Users.Filters;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +9,45 @@ namespace DelArtHub.Services.Users;
 
 public sealed class UserService(DelArtHubDbContext dbContext) : IUserService
 {
+    public async Task<IReadOnlyList<DropdownOption>> GetChoreographersAsync(
+        int[]? danceStyleIds = null,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var query = dbContext.Users
+                .AsNoTracking()
+                .Where(user => user.Role != null && user.Role.Code == UserRoleEnum.Choreographer.ToString());
+
+            if (danceStyleIds != null && danceStyleIds.Any())
+            {
+                query = query
+                    .Where(user => user.ChoreographerDanceStyles
+                        .Where(x => x.DanceStyleId.HasValue)
+                        .Any(x => danceStyleIds.Contains(x.DanceStyleId!.Value)));
+            }
+            return await query
+                .Select(user => new DropdownOption
+                {
+                    Value = user.Id,
+                    Text = $"{user.FirstName ?? string.Empty} {user.LastName ?? string.Empty}"
+                })
+                .ToListAsync(cancellationToken);
+        }
+        catch (TaskCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            // Запрос отменён клиентом — это ожидаемая ситуация.
+            // Не логируем как ошибку.
+            throw;
+        }
+        catch (Exception)
+        {
+            // Логируем ошибку и пробрасываем исключение дальше.
+            throw;
+        }
+    }
+
     public async Task<PagedResult<UserDto>> GetUsersAsync(
         UserFilter filter,
         CancellationToken cancellationToken = default)
