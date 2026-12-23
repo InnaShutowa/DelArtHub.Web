@@ -359,11 +359,16 @@ namespace DelArtHub.Core.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<bool>("IsIndividual")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("IsIndividual");
 
                     b.Property<string>("Name")
                         .HasColumnType("character varying")
                         .HasColumnName("Name");
+
+                    b.Property<string>("NameCleared")
+                        .HasColumnType("character varying")
+                        .HasColumnName("NameCleared");
 
                     b.Property<long>("PriceValue")
                         .HasColumnType("bigint")

@@ -135,6 +135,7 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
             entity.ToTable("prices", "public"); entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).HasColumnName("id").HasColumnType("bigint");
             entity.Property(x => x.Name).HasColumnName("Name").HasColumnType("character varying");
+            entity.Property(x => x.NameCleared).HasColumnName("NameCleared").HasColumnType("character varying");
             entity.Property(x => x.PriceValue).HasColumnName("Price").HasColumnType("bigint");
             entity.Property(x => x.IsIndividual).HasColumnName("IsIndividual").HasColumnType("boolean");
         });

@@ -1,6 +1,8 @@
 using DelArtHub.Core.Data;
+using DelArtHub.Services.LevelOfTrainings;
 using DelArtHub.Services.Users;
 using DelArtHub.Services.Prices;
+using DelArtHub.Services.Schedules;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 
@@ -16,7 +18,9 @@ namespace DelArtHub.Web
             builder.Services.AddDbContext<DelArtHubDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ILevelOfTrainingService, LevelOfTrainingService>();
             builder.Services.AddScoped<IPriceService, PriceService>();
+            builder.Services.AddScoped<IScheduleService, ScheduleService>();
 
             // Add services to the container.
             builder.Services.AddControllers();

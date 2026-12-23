@@ -1,0 +1,11 @@
+using DelArtHub.Core.Enums;
+
+namespace DelArtHub.Services.Schedules.Dtos;
+
+public sealed record SheduleDto(
+    long trainId,
+    TimeSpan Time,
+    WeekdaysEnum DayOfWeek,
+    string ChoreographerName,
+    string Name,
+    LevelTrainingEnum levelTraining);
