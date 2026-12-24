@@ -42,7 +42,8 @@ namespace DelArtHub.Web
                 options.AddPolicy("Client", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:5173")
+                        .WithOrigins("http://localhost:5173", 
+                            "https://delarthub-client-innashutova.mia0.amvera.dev/")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
