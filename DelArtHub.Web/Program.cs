@@ -13,8 +13,10 @@ namespace DelArtHub.Web
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
-            builder.WebHost.UseUrls("http://0.0.0.0:5001");
+            var builder = WebApplication.CreateBuilder(args); 
+
+            var port = Environment.GetEnvironmentVariable("PORT") ?? "5001";
+            builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
             builder.Services.AddDbContext<DelArtHubDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
@@ -59,7 +61,7 @@ namespace DelArtHub.Web
                 });
             }
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             app.UseAuthorization();
             app.MapPrometheusScrapingEndpoint();

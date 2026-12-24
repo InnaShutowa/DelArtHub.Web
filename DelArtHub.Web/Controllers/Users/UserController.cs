@@ -10,6 +10,17 @@ namespace DelArtHub.Web.Controllers.Users;
 [Route("api/[controller]")]
 public sealed class UserController(IUserService userService) : ControllerBase
 {
+    [HttpGet("details")]
+    [ProducesResponseType(typeof(UserDetailsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<UserDetailsDto>> GetUserDetails(
+        [FromQuery] long id,
+        CancellationToken cancellationToken)
+    {
+        var user = await userService.GetUserDetailsAsync(id, cancellationToken);
+        return user is null ? NotFound() : Ok(user);
+    }
+
     [HttpGet("choreographers/dropdown")]
     [ProducesResponseType(typeof(IReadOnlyList<DropdownOption>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<DropdownOption>>> GetChoreographers(

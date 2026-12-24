@@ -9,6 +9,8 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<ChoreographerDanceStyle> ChoreographerDanceStyles => Set<ChoreographerDanceStyle>();
     public DbSet<DanceStyle> DanceStyles => Set<DanceStyle>();
+    public DbSet<TakingAway> TakingAways => Set<TakingAway>();
+    public DbSet<TakingAwayDanceStyle> TakingAwayDanceStyles => Set<TakingAwayDanceStyle>();
     public DbSet<DanceHall> DanceHalls => Set<DanceHall>();
     public DbSet<Group> Groups => Set<Group>();
     public DbSet<GroupType> GroupTypes => Set<GroupType>();
@@ -38,6 +40,9 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
             entity.Property(x => x.Telegram).HasColumnName("telegram").HasColumnType("character varying");
             entity.Property(x => x.CreatedAt).HasColumnName("createdAt").HasColumnType("date");
             entity.Property(x => x.SendMess).HasColumnName("sendMess").HasColumnType("boolean");
+            entity.Property(x => x.ShortInfo).HasColumnName("shortInfo").HasColumnType("character varying");
+            entity.Property(x => x.FullInfo).HasColumnName("fullInfo").HasColumnType("character varying");
+            entity.Property(x => x.Achievements).HasColumnName("achievements").HasColumnType("character varying");
             entity.Property(x => x.TelegramChatId).HasColumnName("telegramChatId").HasColumnType("character varying");
             entity.HasOne(x => x.Role).WithMany(x => x.Users).HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.ClientNoAction);
         });
@@ -65,6 +70,35 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
             entity.ToTable("danceStyles", "public"); entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).HasColumnName("id").HasColumnType("integer");
             entity.Property(x => x.Name).HasColumnName("Name").HasColumnType("character varying").IsRequired();
+            entity.Property(x => x.Description).HasColumnName("Description").HasColumnType("character varying");
+            entity.Property(x => x.Shoes).HasColumnName("Shoes").HasColumnType("character varying");
+            entity.Property(x => x.ShoesDescription).HasColumnName("ShoesDescription").HasColumnType("character varying");
+            entity.Property(x => x.ShortDescription).HasColumnName("ShortDescription").HasColumnType("character varying");
+            entity.Property(x => x.IsOnHeels).HasColumnName("IsOnHeels").HasColumnType("boolean");
+        });
+
+        modelBuilder.Entity<TakingAway>(entity =>
+        {
+            entity.ToTable("takingAway", "public");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id").HasColumnType("integer");
+            entity.Property(x => x.Name).HasColumnName("name").HasColumnType("character varying").IsRequired();
+        });
+
+        modelBuilder.Entity<TakingAwayDanceStyle>(entity =>
+        {
+            entity.ToTable("takingAwayDanceStyles", "public");
+            entity.HasKey(x => new { x.TakingAwayId, x.DanceStyleId });
+            entity.Property(x => x.TakingAwayId).HasColumnName("takingAwayId").HasColumnType("integer");
+            entity.Property(x => x.DanceStyleId).HasColumnName("danceStyleId").HasColumnType("integer");
+            entity.HasOne(x => x.TakingAway)
+                .WithMany(x => x.TakingAwayDanceStyles)
+                .HasForeignKey(x => x.TakingAwayId)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+            entity.HasOne(x => x.DanceStyle)
+                .WithMany(x => x.TakingAwayDanceStyles)
+                .HasForeignKey(x => x.DanceStyleId)
+                .OnDelete(DeleteBehavior.ClientNoAction);
         });
 
         modelBuilder.Entity<DanceHall>(entity =>

@@ -1,4 +1,4 @@
-using DelArtHub.Core.Data;
+ï»¿using DelArtHub.Core.Data;
 using DelArtHub.Core.Enums;
 using DelArtHub.Core.Models;
 using DelArtHub.Services.Users.Dtos;
@@ -9,6 +9,46 @@ namespace DelArtHub.Services.Users;
 
 public sealed class UserService(DelArtHubDbContext dbContext) : IUserService
 {
+    public async Task<UserDetailsDto?> GetUserDetailsAsync(
+        long id,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.Users
+                .AsNoTracking()
+                .Where(user => user.Id == id)
+                .Select(user => new UserDetailsDto(
+                    user.Id,
+                    $"{user.FirstName ?? string.Empty} {user.LastName ?? string.Empty}".Trim(),
+                    user.FullInfo,
+                    user.Achievements,
+                    user.ChoreographerDanceStyles
+                        .Where(choreographerDanceStyle => choreographerDanceStyle.DanceStyle != null)
+                        .Select(choreographerDanceStyle => new UserDanceStyleDto(
+                            choreographerDanceStyle.DanceStyle!.Id,
+                            choreographerDanceStyle.DanceStyle.Name))
+                        .ToArray(),
+                    user.ChoreographedGroups
+                        .Where(group => group.GroupType != null && group.GroupType.Code == "regular_group")
+                        .Select(group => new UserGroupDto(
+                            group.Id,
+                            group.Trains,
+                            group.DanceStyleId,
+                            group.DanceStyle.Name))
+                        .ToArray()))
+                .SingleOrDefaultAsync(cancellationToken);
+        }
+        catch (TaskCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
     public async Task<IReadOnlyList<DropdownOption>> GetChoreographersAsync(
         int[]? danceStyleIds = null,
         CancellationToken cancellationToken = default)
@@ -37,13 +77,13 @@ public sealed class UserService(DelArtHubDbContext dbContext) : IUserService
         catch (TaskCanceledException)
             when (cancellationToken.IsCancellationRequested)
         {
-            // Çàïðîñ îòìåí¸í êëèåíòîì — ýòî îæèäàåìàÿ ñèòóàöèÿ.
-            // Íå ëîãèðóåì êàê îøèáêó.
+            // Ð—Ð°Ð¿Ñ€Ð¾Ñ Ð¾Ñ‚Ð¼ÐµÐ½Ñ‘Ð½ ÐºÐ»Ð¸ÐµÐ½Ñ‚Ð¾Ð¼ â€” ÑÑ‚Ð¾ Ð¾Ð¶Ð¸Ð´Ð°ÐµÐ¼Ð°Ñ ÑÐ¸Ñ‚ÑƒÐ°Ñ†Ð¸Ñ.
+            // ÐÐµ Ð»Ð¾Ð³Ð¸Ñ€ÑƒÐµÐ¼ ÐºÐ°Ðº Ð¾ÑˆÐ¸Ð±ÐºÑƒ.
             throw;
         }
         catch (Exception)
         {
-            // Ëîãèðóåì îøèáêó è ïðîáðàñûâàåì èñêëþ÷åíèå äàëüøå.
+            // Ð›Ð¾Ð³Ð¸Ñ€ÑƒÐµÐ¼ Ð¾ÑˆÐ¸Ð±ÐºÑƒ Ð¸ Ð¿Ñ€Ð¾Ð±Ñ€Ð°ÑÑ‹Ð²Ð°ÐµÐ¼ Ð¸ÑÐºÐ»ÑŽÑ‡ÐµÐ½Ð¸Ðµ Ð´Ð°Ð»ÑŒÑˆÐµ.
             throw;
         }
     }
@@ -58,12 +98,9 @@ public sealed class UserService(DelArtHubDbContext dbContext) : IUserService
         var pageSize = Math.Clamp(filter.PageSize, 1, 100);
         var skip = (int)Math.Min((long)(page - 1) * pageSize, int.MaxValue);
 
-        var query = dbContext.Users.AsNoTracking();
-
-        if (filter.RoleId.HasValue)
-        {
-            query = query.Where(user => user.RoleId == filter.RoleId.Value);
-        }
+        var query = dbContext.Users
+            .AsNoTracking()
+            .Where(user => user.Role != null && user.Role.Code == UserRoleEnum.Choreographer.ToString());
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
@@ -83,18 +120,13 @@ public sealed class UserService(DelArtHubDbContext dbContext) : IUserService
             .Take(pageSize)
             .Select(user => new UserDto(
                 user.Id,
-                user.TelegramId,
-                user.UserName,
-                user.FirstName,
-                user.LastName,
-                user.RoleId,
+                $"{user.FirstName} {user.LastName}",
                 user.Instagram,
                 user.Telegram,
-                user.CreatedAt,
-                user.SendMess,
-                user.TelegramChatId))
+                user.ShortInfo))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<UserDto>(items, page, pageSize, totalCount);
     }
 }
+

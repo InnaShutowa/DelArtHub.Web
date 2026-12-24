@@ -8,6 +8,40 @@ namespace DelArtHub.Services.Schedules;
 
 public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleService
 {
+    public async Task<ScheduleDetailsDto?> GetScheduleDetailsAsync(
+        long id,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.Trainings
+                .AsNoTracking()
+                .Where(training => training.Id == id)
+                .Select(training => new ScheduleDetailsDto(
+                    training.Group == null ? null : training.Group.Caption,
+                    training.DanceStyleId,
+                    training.ChoreographerId,
+                    training.DanceStyle == null
+                        ? Array.Empty<string>()
+                        : training.DanceStyle.TakingAwayDanceStyles
+                            .Select(takingAwayDanceStyle => takingAwayDanceStyle.TakingAway!.Name)
+                            .ToArray()))
+                .SingleOrDefaultAsync(cancellationToken);
+        }
+        catch (TaskCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            // Запрос отменён клиентом — это ожидаемая ситуация.
+            // Не логируем как ошибку.
+            throw;
+        }
+        catch (Exception)
+        {
+            // Логируем ошибку и пробрасываем исключение дальше.
+            throw;
+        }
+    }
+
     public async Task<IReadOnlyList<SheduleDto>> GetScheduleAsync(
         ScheduleFilter filter,
         CancellationToken cancellationToken = default)
@@ -23,10 +57,11 @@ public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleSer
 
             var query = dbContext.Trainings
                 .AsNoTracking()
-                .Where(training => !training.DateAndTime.HasValue
-                            || training.DateAndTime.HasValue &&
-                                   training.DateAndTime.Value >= filter.StartDate &&
-                                   training.DateAndTime.Value <= filter.EndDate);
+                .Where(training => training.Group != null
+                    && (!training.Group!.NextStartDate.HasValue
+                        || training.Group!.NextStartDate <= filter.EndDate 
+                            && (training.Group!.FinishDate == null 
+                                || training.Group!.FinishDate >= filter.StartDate)));
 
             if (filter.ChoreographerIds is { Length: > 0 })
             {
@@ -51,7 +86,10 @@ public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleSer
                     training.DanceStyle == null ? "" : training.DanceStyle.Name ?? "",
                     (LevelTrainingEnum)(training.Group == null ? 1
                         : training.Group.LevelOfTraining == null ? 1
-                            : training.Group.LevelOfTraining.Level ?? 1)))
+                            : training.Group.LevelOfTraining.Level ?? 1),
+                    training.Group == null ? string.Empty
+                        : training.Group.GroupType == null ? string.Empty 
+                            : training.Group.GroupType.Code))
                 .ToListAsync(cancellationToken);
         }
         catch (TaskCanceledException)

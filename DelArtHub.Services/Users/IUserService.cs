@@ -10,6 +10,10 @@ public interface IUserService
         UserFilter filter,
         CancellationToken cancellationToken = default);
 
+    Task<UserDetailsDto?> GetUserDetailsAsync(
+        long id,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<DropdownOption>> GetChoreographersAsync(
         int[]? danceStyleIds = null,
         CancellationToken cancellationToken = default);

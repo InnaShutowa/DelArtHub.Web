@@ -75,10 +75,31 @@ namespace DelArtHub.Core.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("character varying")
+                        .HasColumnName("Description");
+
+                    b.Property<bool?>("IsOnHeels")
+                        .HasColumnType("boolean")
+                        .HasColumnName("IsOnHeels");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("character varying")
                         .HasColumnName("Name");
+
+                    b.Property<string>("Shoes")
+                        .HasColumnType("character varying")
+                        .HasColumnName("Shoes");
+
+                    b.Property<string>("ShoesDescription")
+                        .HasColumnType("character varying")
+                        .HasColumnName("ShoesDescription");
+
+                    b.Property<string>("ShortDescription")
+                        .HasColumnType("character varying")
+                        .HasColumnName("ShortDescription");
 
                     b.HasKey("Id");
 
@@ -402,6 +423,42 @@ namespace DelArtHub.Core.Migrations
                     b.ToTable("roles", "public");
                 });
 
+            modelBuilder.Entity("DelArtHub.Core.Data.Entities.TakingAway", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("character varying")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("takingAway", "public");
+                });
+
+            modelBuilder.Entity("DelArtHub.Core.Data.Entities.TakingAwayDanceStyle", b =>
+                {
+                    b.Property<int>("TakingAwayId")
+                        .HasColumnType("integer")
+                        .HasColumnName("takingAwayId");
+
+                    b.Property<int>("DanceStyleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("danceStyleId");
+
+                    b.HasKey("TakingAwayId", "DanceStyleId");
+
+                    b.HasIndex("DanceStyleId");
+
+                    b.ToTable("takingAwayDanceStyles", "public");
+                });
+
             modelBuilder.Entity("DelArtHub.Core.Data.Entities.Training", b =>
                 {
                     b.Property<long>("Id")
@@ -461,6 +518,10 @@ namespace DelArtHub.Core.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Achievements")
+                        .HasColumnType("character varying")
+                        .HasColumnName("achievements");
+
                     b.Property<DateOnly?>("CreatedAt")
                         .HasColumnType("date")
                         .HasColumnName("createdAt");
@@ -468,6 +529,10 @@ namespace DelArtHub.Core.Migrations
                     b.Property<string>("FirstName")
                         .HasColumnType("character varying")
                         .HasColumnName("firstName");
+
+                    b.Property<string>("FullInfo")
+                        .HasColumnType("character varying")
+                        .HasColumnName("fullInfo");
 
                     b.Property<string>("Instagram")
                         .HasColumnType("character varying")
@@ -484,6 +549,10 @@ namespace DelArtHub.Core.Migrations
                     b.Property<bool>("SendMess")
                         .HasColumnType("boolean")
                         .HasColumnName("sendMess");
+
+                    b.Property<string>("ShortInfo")
+                        .HasColumnType("character varying")
+                        .HasColumnName("shortInfo");
 
                     b.Property<string>("Telegram")
                         .HasColumnType("character varying")
@@ -641,6 +710,25 @@ namespace DelArtHub.Core.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DelArtHub.Core.Data.Entities.TakingAwayDanceStyle", b =>
+                {
+                    b.HasOne("DelArtHub.Core.Data.Entities.DanceStyle", "DanceStyle")
+                        .WithMany("TakingAwayDanceStyles")
+                        .HasForeignKey("DanceStyleId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.HasOne("DelArtHub.Core.Data.Entities.TakingAway", "TakingAway")
+                        .WithMany("TakingAwayDanceStyles")
+                        .HasForeignKey("TakingAwayId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.Navigation("DanceStyle");
+
+                    b.Navigation("TakingAway");
+                });
+
             modelBuilder.Entity("DelArtHub.Core.Data.Entities.Training", b =>
                 {
                     b.HasOne("DelArtHub.Core.Data.Entities.User", "Choreographer")
@@ -697,6 +785,8 @@ namespace DelArtHub.Core.Migrations
 
                     b.Navigation("Groups");
 
+                    b.Navigation("TakingAwayDanceStyles");
+
                     b.Navigation("Trainings");
                 });
 
@@ -735,6 +825,11 @@ namespace DelArtHub.Core.Migrations
             modelBuilder.Entity("DelArtHub.Core.Data.Entities.Role", b =>
                 {
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("DelArtHub.Core.Data.Entities.TakingAway", b =>
+                {
+                    b.Navigation("TakingAwayDanceStyles");
                 });
 
             modelBuilder.Entity("DelArtHub.Core.Data.Entities.User", b =>
