@@ -43,7 +43,8 @@ namespace DelArtHub.Web
                 {
                     policy
                         .WithOrigins("http://localhost:5173", 
-                            "https://delarthub-client-innashutova.mia0.amvera.dev")
+                            "https://delarthub-client-innashutova.mia0.amvera.dev",
+                            "https://delarthub-client-innashutova.mia0.amvera.tech")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
