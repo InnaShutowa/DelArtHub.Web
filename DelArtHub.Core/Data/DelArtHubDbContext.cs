@@ -70,6 +70,7 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
             entity.ToTable("danceStyles", "public"); entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).HasColumnName("id").HasColumnType("integer");
             entity.Property(x => x.Name).HasColumnName("Name").HasColumnType("character varying").IsRequired();
+            entity.Property(x => x.ShortName).HasColumnName("ShortName").HasColumnType("character varying");
             entity.Property(x => x.Description).HasColumnName("Description").HasColumnType("character varying");
             entity.Property(x => x.Shoes).HasColumnName("Shoes").HasColumnType("character varying");
             entity.Property(x => x.ShoesDescription).HasColumnName("ShoesDescription").HasColumnType("character varying");

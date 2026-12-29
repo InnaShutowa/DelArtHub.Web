@@ -83,7 +83,9 @@ public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleSer
                     training.Time.HasValue ? training.Time.Value.ToTimeSpan() : TimeSpan.Zero,
                     (WeekdaysEnum)(training.DayOfWeek ?? 1),
                     ((training.Choreographer.FirstName ?? "") + " " + (training.Choreographer.LastName ?? "")).Trim(),
+                    training.Choreographer.FirstName ?? "",
                     training.DanceStyle == null ? "" : training.DanceStyle.Name ?? "",
+                    training.DanceStyle == null ? "" : training.DanceStyle.ShortName ?? "",
                     (LevelTrainingEnum)(training.Group == null ? 1
                         : training.Group.LevelOfTraining == null ? 1
                             : training.Group.LevelOfTraining.Level ?? 1),

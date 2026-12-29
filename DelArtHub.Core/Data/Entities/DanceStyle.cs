@@ -4,6 +4,7 @@ public class DanceStyle
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
+    public string? ShortName { get; set; }
     public string Description { get; set; } = string.Empty;
     public string? ShortDescription { get; set; }
     public string? Shoes { get; set; }

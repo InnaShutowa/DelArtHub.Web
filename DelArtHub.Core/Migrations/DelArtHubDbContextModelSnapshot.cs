@@ -101,6 +101,10 @@ namespace DelArtHub.Core.Migrations
                         .HasColumnType("character varying")
                         .HasColumnName("ShortDescription");
 
+                    b.Property<string>("ShortName")
+                        .HasColumnType("character varying")
+                        .HasColumnName("ShortName");
+
                     b.HasKey("Id");
 
                     b.ToTable("danceStyles", "public");

@@ -7,6 +7,8 @@ public sealed record SheduleDto(
     TimeSpan Time,
     WeekdaysEnum DayOfWeek,
     string ChoreographerName,
+    string ChoreographerFirstName,
     string Name,
+    string ShortName,
     LevelTrainingEnum levelTraining,
     string GroupType);
