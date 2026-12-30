@@ -9,10 +9,20 @@ namespace DelArtHub.Web.Controllers.DanceStyles;
 [Route("api/[controller]")]
 public sealed class DanceStyleController(IDanceStyleService danceStyleService) : ControllerBase
 {
-    [HttpGet("details")]
-    [ProducesResponseType(typeof(IReadOnlyList<DanceStyleDto>), StatusCodes.Status200OK)]
+    [HttpGet("takingAway")]
+    [ProducesResponseType(typeof(IReadOnlyList<DanceStyleTakingAwayDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<DanceStyleDto>>> GetDanceStyleDetail(
+    public async Task<ActionResult<IReadOnlyList<DanceStyleTakingAwayDto>>> GetDanceStyleTakingAwayAsync(
+        CancellationToken cancellationToken)
+    {
+        var danceStyle = await danceStyleService.GetDanceStylesTakingAwayAsync(cancellationToken);
+        return danceStyle is null ? NotFound() : Ok(danceStyle);
+    }
+
+    [HttpGet("details")]
+    [ProducesResponseType(typeof(DanceStyleDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DanceStyleDto>> GetDanceStyleDetailAsync(
         [FromQuery] int id,
         CancellationToken cancellationToken)
     {

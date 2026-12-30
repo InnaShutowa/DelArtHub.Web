@@ -82,8 +82,10 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
         {
             entity.ToTable("takingAway", "public");
             entity.HasKey(x => x.Id);
-            entity.Property(x => x.Id).HasColumnName("id").HasColumnType("integer");
+            entity.Property(x => x.Id).HasColumnName("id").HasColumnType("integer"); 
             entity.Property(x => x.Name).HasColumnName("name").HasColumnType("character varying").IsRequired();
+            entity.Property(x => x.ExtraInfo).HasColumnName("ExtraInfo").HasColumnType("character varying");
+            entity.Property(x => x.IfAvailable).HasColumnName("IfAvailable").HasColumnType("boolean");
         });
 
         modelBuilder.Entity<TakingAwayDanceStyle>(entity =>

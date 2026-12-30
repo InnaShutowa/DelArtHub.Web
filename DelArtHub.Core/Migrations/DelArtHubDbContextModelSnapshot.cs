@@ -436,6 +436,14 @@ namespace DelArtHub.Core.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ExtraInfo")
+                        .HasColumnType("character varying")
+                        .HasColumnName("ExtraInfo");
+
+                    b.Property<bool>("IfAvailable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("IfAvailable");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("character varying")

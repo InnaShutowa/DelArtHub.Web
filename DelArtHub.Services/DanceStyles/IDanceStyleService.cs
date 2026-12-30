@@ -5,6 +5,8 @@ namespace DelArtHub.Services.DanceStyles;
 
 public interface IDanceStyleService
 {
+    Task<IReadOnlyList<DanceStyleTakingAwayDto>> GetDanceStylesTakingAwayAsync(
+        CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DropdownOption>> GetDanceStylesAsync(
         CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DanceStyleDto>> GetDanceStylesListAsync(

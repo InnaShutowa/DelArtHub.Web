@@ -24,7 +24,9 @@ public sealed class ScheduleService(DelArtHubDbContext dbContext) : IScheduleSer
                     training.DanceStyle == null
                         ? Array.Empty<string>()
                         : training.DanceStyle.TakingAwayDanceStyles
-                            .Select(takingAwayDanceStyle => takingAwayDanceStyle.TakingAway!.Name)
+                            .Select(takingAwayDanceStyle => takingAwayDanceStyle.TakingAway!.IfAvailable 
+                                ? $"{takingAwayDanceStyle.TakingAway!.Name} (при наличии)"
+                                : takingAwayDanceStyle.TakingAway!.Name)
                             .ToArray()))
                 .SingleOrDefaultAsync(cancellationToken);
         }

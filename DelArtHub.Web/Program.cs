@@ -1,10 +1,12 @@
 using DelArtHub.Core.Data;
 using DelArtHub.Services.DanceStyles;
 using DelArtHub.Services.LevelOfTrainings;
-using DelArtHub.Services.Users;
 using DelArtHub.Services.Prices;
 using DelArtHub.Services.Schedules;
+using DelArtHub.Services.Users;
+
 using Microsoft.EntityFrameworkCore;
+
 using OpenTelemetry.Metrics;
 
 namespace DelArtHub.Web

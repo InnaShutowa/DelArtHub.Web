@@ -7,6 +7,39 @@ namespace DelArtHub.Services.DanceStyles;
 
 public sealed class DanceStyleService(DelArtHubDbContext dbContext) : IDanceStyleService
 {
+    public async Task<IReadOnlyList<DanceStyleTakingAwayDto>> GetDanceStylesTakingAwayAsync(
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.DanceStyles
+                .Where(x => x.Groups.Any(q => !q.IsFinished))
+                .AsNoTracking()
+                .OrderBy(danceStyle => danceStyle.Id)
+                .Select(danceStyle => new DanceStyleTakingAwayDto(danceStyle.Id,
+                    danceStyle.Name,
+                    danceStyle.TakingAwayDanceStyles
+                        .Where(x => x.TakingAway != null)
+                        .Select(x => new TakingAwayDto(
+                            x.TakingAway!.Name,
+                            x.TakingAway!.ExtraInfo
+                        )).ToList()))
+                .ToListAsync(cancellationToken);
+        }
+        catch (TaskCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            // Запрос отменён клиентом — это ожидаемая ситуация.
+            // Не логируем как ошибку.
+            throw;
+        }
+        catch (Exception)
+        {
+            // Логируем ошибку и пробрасываем исключение дальше.
+            throw;
+        }
+    }
+
     public async Task<DanceStyleDetailsDto?> GetDanceStylesDetailsAsync(
         int id,
         CancellationToken cancellationToken = default)
