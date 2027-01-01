@@ -1,4 +1,4 @@
-using DelArtHub.Core.Enums;
+using DelArtHub.Data.Enums;
 
 namespace DelArtHub.Services.Schedules.Dtos;
 

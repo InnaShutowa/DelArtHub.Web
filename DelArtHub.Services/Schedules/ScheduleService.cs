@@ -1,5 +1,5 @@
-﻿using DelArtHub.Core.Data;
-using DelArtHub.Core.Enums;
+﻿using DelArtHub.Data;
+using DelArtHub.Data.Enums;
 using DelArtHub.Services.Schedules.Dtos;
 using DelArtHub.Services.Schedules.Filters;
 using Microsoft.EntityFrameworkCore;

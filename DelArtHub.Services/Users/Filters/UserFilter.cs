@@ -1,4 +1,4 @@
-using DelArtHub.Core.Models;
+using DelArtHub.Data.Models;
 
 namespace DelArtHub.Services.Users.Filters;
 

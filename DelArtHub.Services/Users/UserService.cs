@@ -1,6 +1,6 @@
-﻿using DelArtHub.Core.Data;
-using DelArtHub.Core.Enums;
-using DelArtHub.Core.Models;
+﻿using DelArtHub.Data;
+using DelArtHub.Data.Enums;
+using DelArtHub.Data.Models;
 using DelArtHub.Services.Users.Dtos;
 using DelArtHub.Services.Users.Filters;
 using Microsoft.EntityFrameworkCore;

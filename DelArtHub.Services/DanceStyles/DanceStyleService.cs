@@ -1,5 +1,5 @@
-using DelArtHub.Core.Data;
-using DelArtHub.Core.Models;
+using DelArtHub.Data;
+using DelArtHub.Data.Models;
 using DelArtHub.Services.DanceStyles.Dtos;
 using Microsoft.EntityFrameworkCore;
 

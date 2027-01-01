@@ -1,4 +1,4 @@
-using DelArtHub.Core.Models;
+using DelArtHub.Data.Models;
 using DelArtHub.Services.DanceStyles.Dtos;
 
 namespace DelArtHub.Services.DanceStyles;

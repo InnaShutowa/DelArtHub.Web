@@ -1,11 +1,21 @@
-using DelArtHub.Core.Data;
+using Amazon.S3;
+
+using DelArtHub.Common.Interfaces;
+using DelArtHub.Common.Models;
+using DelArtHub.Common.Services.Storages;
+using DelArtHub.Data;
 using DelArtHub.Services.DanceStyles;
 using DelArtHub.Services.LevelOfTrainings;
 using DelArtHub.Services.Prices;
 using DelArtHub.Services.Schedules;
 using DelArtHub.Services.Users;
+using DelArtHub.Web.Controllers.FileStorage;
 
+using DotNetEnv;
+
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 using OpenTelemetry.Metrics;
 
@@ -15,7 +25,13 @@ namespace DelArtHub.Web
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args); 
+            var envPath = File.Exists("DelArtHub.Web.csproj") ? Path.Combine("..", ".env") : ".env";
+            if (File.Exists(envPath))
+            {
+                Env.NoClobber().Load(envPath);
+            }
+
+            var builder = WebApplication.CreateBuilder(args);
 
             var port = Environment.GetEnvironmentVariable("PORT") ?? "5001";
             builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -28,8 +44,38 @@ namespace DelArtHub.Web
             builder.Services.AddScoped<IPriceService, PriceService>();
             builder.Services.AddScoped<IScheduleService, ScheduleService>();
 
+            builder.Services.AddOptions<YandexStorageOptions>()
+                .BindConfiguration("ObjectStorage")
+                .Validate(options => !string.IsNullOrWhiteSpace(options.BucketName)
+                    && !string.IsNullOrWhiteSpace(options.Region)
+                    && Uri.TryCreate(options.ServiceUrl, UriKind.Absolute, out var url)
+                    && url.Scheme == Uri.UriSchemeHttps
+                    && !string.IsNullOrWhiteSpace(options.AccessKeyId)
+                    && !string.IsNullOrWhiteSpace(options.SecretAccessKey),
+                    "ObjectStorage requires BucketName, Region, an HTTPS ServiceUrl, AccessKeyId and SecretAccessKey.");
+            builder.Services.AddSingleton<IAmazonS3>(provider =>
+            {
+                var options = provider.GetRequiredService<IOptions<YandexStorageOptions>>().Value;
+                var config = new AmazonS3Config
+                {
+                    ServiceURL = options.ServiceUrl,
+                    AuthenticationRegion = options.Region,
+                    ForcePathStyle = true,
+                    RequestChecksumCalculation = Amazon.Runtime.RequestChecksumCalculation.WHEN_REQUIRED
+                };
+
+                return new AmazonS3Client(options.AccessKeyId, options.SecretAccessKey, config);
+            });
+            builder.Services.AddScoped<IFileStorageService, YandexStorageService>();
+
             // Add services to the container.
-            builder.Services.AddControllers();
+            builder.Services.AddControllers(options =>
+            {
+                if (!builder.Environment.IsDevelopment())
+                {
+                    options.Conventions.Add(new DisableTestStorageConvention());
+                }
+            });
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
             builder.Services.AddOpenTelemetry()
@@ -74,6 +120,17 @@ namespace DelArtHub.Web
             app.MapControllers();
 
             app.Run();
+        }
+
+        private sealed class DisableTestStorageConvention : IControllerModelConvention
+        {
+            public void Apply(ControllerModel controller)
+            {
+                if (controller.ControllerType == typeof(TestStorageController))
+                {
+                    controller.Actions.Clear();
+                }
+            }
         }
     }
 }

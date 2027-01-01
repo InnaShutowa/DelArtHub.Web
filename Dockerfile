@@ -5,8 +5,9 @@ WORKDIR /src
 # Сначала копируем проекты и solution для восстановления зависимостей
 COPY DelArtHub.Web/DelArtHub.Web.sln DelArtHub.Web/
 COPY DelArtHub.Web/DelArtHub.Web.csproj DelArtHub.Web/
+COPY DelArtHub.Common/DelArtHub.Common.csproj DelArtHub.Common/
 COPY DelArtHub.Services/DelArtHub.Services.csproj DelArtHub.Services/
-COPY DelArtHub.Core/DelArtHub.Core.csproj DelArtHub.Core/
+COPY DelArtHub.Data/DelArtHub.Data.csproj DelArtHub.Data/
 
 RUN dotnet restore DelArtHub.Web/DelArtHub.Web.sln
 

@@ -1,4 +1,4 @@
-using DelArtHub.Core.Data;
+using DelArtHub.Data;
 using DelArtHub.Services.Prices.Dtos;
 using DelArtHub.Services.Prices.Filters;
 using Microsoft.EntityFrameworkCore;
@@ -34,13 +34,13 @@ public sealed class PriceService(DelArtHubDbContext dbContext) : IPriceService
         catch (TaskCanceledException)
             when (cancellationToken.IsCancellationRequested)
         {
-            // Запрос отменён клиентом — это ожидаемая ситуация.
-            // Не логируем как ошибку.
+            // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+            // пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
             throw;
         }
         catch (Exception)
         {
-            // Логируем ошибку и пробрасываем исключение дальше.
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
             throw;
         }
     }

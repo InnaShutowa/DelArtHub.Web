@@ -1,4 +1,4 @@
-using DelArtHub.Core.Data;
+using DelArtHub.Data;
 using DelArtHub.Services.LevelOfTrainings.Dtos;
 using Microsoft.EntityFrameworkCore;
 
