@@ -1,4 +1,4 @@
-namespace DelArtHub.Data.Models;
+namespace DelArtHub.Common.Models;
 
 public abstract class PagingFilter
 {

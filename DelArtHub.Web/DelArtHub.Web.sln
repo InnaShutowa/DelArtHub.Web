@@ -8,6 +8,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelArtHub.Services", "..\DelArtHub.Services\DelArtHub.Services.csproj", "{C4F208EC-42DB-4180-930C-D0D8416D7155}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelArtHub.Data", "..\DelArtHub.Data\DelArtHub.Data.csproj", "{41E0048C-84AD-4179-A291-7A16E52D8DB3}"
+	ProjectSection(ProjectDependencies) = postProject
+		{426EEAC1-21D6-4F9D-9C92-B274C9D97A22} = {426EEAC1-21D6-4F9D-9C92-B274C9D97A22}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelArtHub.Common", "..\DelArtHub.Common\DelArtHub.Common.csproj", "{426EEAC1-21D6-4F9D-9C92-B274C9D97A22}"
 EndProject

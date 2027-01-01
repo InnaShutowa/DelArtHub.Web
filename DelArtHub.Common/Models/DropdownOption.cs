@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace DelArtHub.Data.Models
+namespace DelArtHub.Common.Models
 {
     public class DropdownOption
     {

@@ -282,6 +282,99 @@ namespace DelArtHub.Data.Migrations
                     b.ToTable("medias", "public");
                 });
 
+            modelBuilder.Entity("DelArtHub.Data.Entities.MediaAttachment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("DanceStyleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("danceStyleId");
+
+                    b.Property<long?>("GroupId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("groupId");
+
+                    b.Property<Guid>("MediaFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mediaFileId");
+
+                    b.Property<int?>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("order");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("userId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DanceStyleId");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("MediaFileId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("mediaAttachments", "public");
+                });
+
+            modelBuilder.Entity("DelArtHub.Data.Entities.MediaFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("character varying")
+                        .HasColumnName("contentType");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("createdAt");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("character varying")
+                        .HasColumnName("fileName");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("isDeleted");
+
+                    b.Property<string>("ObjectKey")
+                        .IsRequired()
+                        .HasColumnType("character varying")
+                        .HasColumnName("objectKey");
+
+                    b.Property<string>("PreviewObjectKey")
+                        .HasColumnType("character varying")
+                        .HasColumnName("previewObjectKey");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updatedAt");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("mediaFiles", "public");
+                });
+
             modelBuilder.Entity("DelArtHub.Data.Entities.MediaType", b =>
                 {
                     b.Property<long>("Id")
@@ -701,6 +794,38 @@ namespace DelArtHub.Data.Migrations
                     b.Navigation("MediaType");
                 });
 
+            modelBuilder.Entity("DelArtHub.Data.Entities.MediaAttachment", b =>
+                {
+                    b.HasOne("DelArtHub.Data.Entities.DanceStyle", "DanceStyle")
+                        .WithMany()
+                        .HasForeignKey("DanceStyleId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("DelArtHub.Data.Entities.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.HasOne("DelArtHub.Data.Entities.MediaFile", "MediaFile")
+                        .WithMany("Attachments")
+                        .HasForeignKey("MediaFileId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired();
+
+                    b.HasOne("DelArtHub.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.ClientNoAction);
+
+                    b.Navigation("DanceStyle");
+
+                    b.Navigation("Group");
+
+                    b.Navigation("MediaFile");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("DelArtHub.Data.Entities.NewMedia", b =>
                 {
                     b.HasOne("DelArtHub.Data.Entities.News", "News")
@@ -822,6 +947,11 @@ namespace DelArtHub.Data.Migrations
             modelBuilder.Entity("DelArtHub.Data.Entities.Media", b =>
                 {
                     b.Navigation("GroupMedias");
+                });
+
+            modelBuilder.Entity("DelArtHub.Data.Entities.MediaFile", b =>
+                {
+                    b.Navigation("Attachments");
                 });
 
             modelBuilder.Entity("DelArtHub.Data.Entities.MediaType", b =>

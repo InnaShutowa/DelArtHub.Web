@@ -18,6 +18,8 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
     public DbSet<Training> Trainings => Set<Training>();
     public DbSet<Price> Prices => Set<Price>();
     public DbSet<Media> Medias => Set<Media>();
+    public DbSet<MediaFile> MediaFiles => Set<MediaFile>();
+    public DbSet<MediaAttachment> MediaAttachments => Set<MediaAttachment>();
     public DbSet<MediaType> MediaTypes => Set<MediaType>();
     public DbSet<GroupMedia> GroupMedias => Set<GroupMedia>();
     public DbSet<News> News => Set<News>();
@@ -185,6 +187,38 @@ public class DelArtHubDbContext(DbContextOptions<DelArtHubDbContext> options) : 
             entity.Property(x => x.MediaTypeId).HasColumnName("mediaTypeId").HasColumnType("bigint");
             entity.Property(x => x.Bytes).HasColumnName("bytes").HasColumnType("bytea");
             entity.HasOne(x => x.MediaType).WithMany(x => x.Medias).HasForeignKey(x => x.MediaTypeId).OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<MediaFile>(entity =>
+        {
+            entity.ToTable("mediaFiles", "public");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            entity.Property(x => x.FileName).HasColumnName("fileName").HasColumnType("character varying").IsRequired();
+            entity.Property(x => x.ObjectKey).HasColumnName("objectKey").HasColumnType("character varying").IsRequired();
+            entity.Property(x => x.ContentType).HasColumnName("contentType").HasColumnType("character varying").IsRequired();
+            entity.Property(x => x.Size).HasColumnName("size").HasColumnType("bigint");
+            entity.Property(x => x.CreatedAt).HasColumnName("createdAt").HasColumnType("timestamp with time zone");
+            entity.Property(x => x.UpdatedAt).HasColumnName("updatedAt").HasColumnType("timestamp with time zone");
+            entity.Property(x => x.IsDeleted).HasColumnName("isDeleted").HasColumnType("boolean");
+            entity.Property(x => x.PreviewObjectKey).HasColumnName("previewObjectKey").HasColumnType("character varying");
+        });
+
+        modelBuilder.Entity<MediaAttachment>(entity =>
+        {
+            entity.ToTable("mediaAttachments", "public");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id").HasColumnType("bigint");
+            entity.Property(x => x.MediaFileId).HasColumnName("mediaFileId").HasColumnType("uuid");
+            entity.Property(x => x.DanceStyleId).HasColumnName("danceStyleId").HasColumnType("integer");
+            entity.Property(x => x.UserId).HasColumnName("userId").HasColumnType("bigint");
+            entity.Property(x => x.GroupId).HasColumnName("groupId").HasColumnType("bigint");
+            entity.Property(x => x.Type).HasColumnName("type").HasColumnType("integer");
+            entity.Property(x => x.Order).HasColumnName("order").HasColumnType("integer");
+            entity.HasOne(x => x.MediaFile).WithMany(x => x.Attachments).HasForeignKey(x => x.MediaFileId).OnDelete(DeleteBehavior.ClientNoAction);
+            entity.HasOne(x => x.DanceStyle).WithMany().HasForeignKey(x => x.DanceStyleId).OnDelete(DeleteBehavior.ClientNoAction);
+            entity.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.ClientNoAction);
+            entity.HasOne(x => x.Group).WithMany().HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.ClientNoAction);
         });
 
         modelBuilder.Entity<MediaType>(entity =>

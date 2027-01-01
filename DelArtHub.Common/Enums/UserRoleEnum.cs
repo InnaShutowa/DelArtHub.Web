@@ -1,4 +1,4 @@
-﻿namespace DelArtHub.Data.Enums
+﻿namespace DelArtHub.Common.Enums
 {
     public enum UserRoleEnum
     {

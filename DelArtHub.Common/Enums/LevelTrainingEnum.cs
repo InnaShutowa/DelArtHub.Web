@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace DelArtHub.Data.Enums
+namespace DelArtHub.Common.Enums
 {
     public enum LevelTrainingEnum
     {
