@@ -4,12 +4,12 @@ using DelArtHub.Common.Interfaces;
 using DelArtHub.Common.Models;
 using DelArtHub.Common.Services.Storages;
 using DelArtHub.Data;
-using DelArtHub.Services.DanceStyles;
-using DelArtHub.Services.LevelOfTrainings;
-using DelArtHub.Services.Prices;
-using DelArtHub.Services.Schedules;
-using DelArtHub.Services.Users;
-using DelArtHub.Web.Controllers.FileStorage;
+using DelArtHub.Services.Clients.DanceStyles;
+using DelArtHub.Services.Clients.LevelOfTrainings;
+using DelArtHub.Services.Clients.Prices;
+using DelArtHub.Services.Clients.Schedules;
+using DelArtHub.Services.Clients.Users;
+using DelArtHub.Web.Controllers.Clients.FileStorage;
 
 using DotNetEnv;
 
