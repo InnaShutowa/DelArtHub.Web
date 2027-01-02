@@ -9,6 +9,7 @@ using DelArtHub.Services.Clients.LevelOfTrainings;
 using DelArtHub.Services.Clients.Prices;
 using DelArtHub.Services.Clients.Schedules;
 using DelArtHub.Services.Clients.Users;
+using DelArtHub.Web.Authorization;
 using DelArtHub.Web.Controllers.Clients.FileStorage;
 
 using DotNetEnv;
@@ -23,7 +24,7 @@ namespace DelArtHub.Web
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var envPath = File.Exists("DelArtHub.Web.csproj") ? Path.Combine("..", ".env") : ".env";
             if (File.Exists(envPath))
@@ -31,7 +32,8 @@ namespace DelArtHub.Web
                 Env.NoClobber().Load(envPath);
             }
 
-            var builder = WebApplication.CreateBuilder(args);
+            var seedAdmin = args.Contains("--seed-admin");
+            var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--seed-admin").ToArray());
 
             var port = Environment.GetEnvironmentVariable("PORT") ?? "5001";
             builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -67,6 +69,8 @@ namespace DelArtHub.Web
                 return new AmazonS3Client(options.AccessKeyId, options.SecretAccessKey, config);
             });
             builder.Services.AddScoped<IFileStorageService, YandexStorageService>();
+            builder.AddAdminIdentity();
+            var adminEnabled = builder.AddAdminJwt();
 
             // Add services to the container.
             builder.Services.AddControllers(options =>
@@ -100,6 +104,13 @@ namespace DelArtHub.Web
             });
 
             var app = builder.Build();
+            if (seedAdmin)
+            {
+                await using var scope = app.Services.CreateAsyncScope();
+                await scope.ServiceProvider.GetRequiredService<AdminSeeder>().SeedAsync();
+                return;
+            }
+
             app.UseCors("Client");
 
             // Configure the HTTP request pipeline.
@@ -114,12 +125,18 @@ namespace DelArtHub.Web
 
             //app.UseHttpsRedirection();
 
+            if (adminEnabled)
+            {
+                app.UseRateLimiter();
+                app.UseAuthentication();
+                app.MapAdminAuth();
+            }
             app.UseAuthorization();
             app.MapPrometheusScrapingEndpoint();
 
             app.MapControllers();
 
-            app.Run();
+            await app.RunAsync();
         }
 
         private sealed class DisableTestStorageConvention : IControllerModelConvention
