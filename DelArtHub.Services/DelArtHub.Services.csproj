@@ -15,4 +15,8 @@
     <ProjectReference Include="..\DelArtHub.Common\DelArtHub.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Admins\DanceStyles\" />
+  </ItemGroup>
+
 </Project>

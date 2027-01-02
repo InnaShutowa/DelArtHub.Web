@@ -4,12 +4,16 @@ using DelArtHub.Common.Interfaces;
 using DelArtHub.Common.Models;
 using DelArtHub.Common.Services.Storages;
 using DelArtHub.Data;
+using DelArtHub.Services.Admins.DanceStyles;
+using DelArtHub.Services.Admins.Media;
 using DelArtHub.Services.Clients.DanceStyles;
 using DelArtHub.Services.Clients.LevelOfTrainings;
 using DelArtHub.Services.Clients.Prices;
 using DelArtHub.Services.Clients.Schedules;
 using DelArtHub.Services.Clients.Users;
 using DelArtHub.Web.Authorization;
+using DelArtHub.Web.Controllers.Admins.DanceStyles;
+using DelArtHub.Web.Controllers.Admins.Media;
 using DelArtHub.Web.Controllers.Clients.FileStorage;
 
 using DotNetEnv;
@@ -42,6 +46,8 @@ namespace DelArtHub.Web
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DelArtHub")));
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IDanceStyleService, DanceStyleService>();
+            builder.Services.AddScoped<IAdminDanceStyleService, AdminDanceStyleService>();
+            builder.Services.AddScoped<IAdminMediaService, AdminMediaService>();
             builder.Services.AddScoped<ILevelOfTrainingService, LevelOfTrainingService>();
             builder.Services.AddScoped<IPriceService, PriceService>();
             builder.Services.AddScoped<IScheduleService, ScheduleService>();
@@ -77,7 +83,12 @@ namespace DelArtHub.Web
             {
                 if (!builder.Environment.IsDevelopment())
                 {
-                    options.Conventions.Add(new DisableTestStorageConvention());
+                    options.Conventions.Add(new DisableControllerConvention<TestStorageController>());
+                }
+                if (!adminEnabled)
+                {
+                    options.Conventions.Add(new DisableControllerConvention<AdminDanceStyleController>());
+                    options.Conventions.Add(new DisableControllerConvention<AdminMediaController>());
                 }
             });
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -139,11 +150,11 @@ namespace DelArtHub.Web
             await app.RunAsync();
         }
 
-        private sealed class DisableTestStorageConvention : IControllerModelConvention
+        private sealed class DisableControllerConvention<TController> : IControllerModelConvention
         {
             public void Apply(ControllerModel controller)
             {
-                if (controller.ControllerType == typeof(TestStorageController))
+                if (controller.ControllerType == typeof(TController))
                 {
                     controller.Actions.Clear();
                 }

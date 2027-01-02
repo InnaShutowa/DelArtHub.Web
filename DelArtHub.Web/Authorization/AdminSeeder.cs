@@ -10,9 +10,6 @@ internal sealed class AdminSeeder(
     IWebHostEnvironment environment,
     IConfiguration configuration)
 {
-    private const string DevelopmentHash =
-        "AQAAAAIAAYagAAAAED8tjrnJuXyvua9uOLLfWX3/3+dHN6ZPakPqAu/uYEsZpD3fyuTHSOj6ixvthW/V2Q==";
-
     public async Task SeedAsync()
     {
         const string name = "admin";
@@ -30,17 +27,8 @@ internal sealed class AdminSeeder(
 
         user = new IdentityUser(name);
         var password = configuration["AdminAuth:SeedPassword"];
-        if (environment.IsDevelopment() && string.IsNullOrEmpty(password))
-        {
-            // Only the development fixture bypasses the standard password policy.
-            user.PasswordHash = DevelopmentHash;
-            EnsureSuccess(await users.CreateAsync(user));
-        }
-        else
-        {
-            EnsureSuccess(await users.CreateAsync(user, password
-                ?? throw new InvalidOperationException("Set AdminAuth:SeedPassword before seeding.")));
-        }
+        EnsureSuccess(await users.CreateAsync(user, password
+            ?? throw new InvalidOperationException("Set AdminAuth:SeedPassword before seeding.")));
 
         if (!await roles.RoleExistsAsync(name))
         {
